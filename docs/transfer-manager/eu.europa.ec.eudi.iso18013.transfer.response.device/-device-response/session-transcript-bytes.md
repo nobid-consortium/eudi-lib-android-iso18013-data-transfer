@@ -3,4 +3,4 @@
 # sessionTranscriptBytes
 
 [androidJvm]\
-val [sessionTranscriptBytes](session-transcript-bytes.md): [ByteArray](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin/-byte-array/index.html)
+val [sessionTranscriptBytes](session-transcript-bytes.md): ByteArray

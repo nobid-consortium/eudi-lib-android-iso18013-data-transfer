@@ -3,7 +3,7 @@
 # addTransferEventListener
 
 [androidJvm]\
-open override fun [addTransferEventListener](add-transfer-event-listener.md)(listener: [TransferEvent.Listener](../-transfer-event/-listener/index.md)): &lt;Error class: unknown class&gt;
+open override fun [addTransferEventListener](add-transfer-event-listener.md)(listener: [TransferEvent.Listener](../-transfer-event/-listener/index.md)): [TransferManagerImpl](index.md)
 
 Add a transfer event listener
 

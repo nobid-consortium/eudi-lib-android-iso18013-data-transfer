@@ -16,6 +16,7 @@
 
 package eu.europa.ec.eudi.iso18013.transfer.response.device
 
+import com.android.identity.mdoc.request.DeviceRequestParser
 import eu.europa.ec.eudi.iso18013.transfer.internal.getValidIssuedMsoMdocDocuments
 import eu.europa.ec.eudi.iso18013.transfer.internal.readerauth.performReaderAuthentication
 import eu.europa.ec.eudi.iso18013.transfer.readerauth.ReaderTrustStore
@@ -29,8 +30,6 @@ import eu.europa.ec.eudi.wallet.document.DocType
 import eu.europa.ec.eudi.wallet.document.DocumentManager
 import eu.europa.ec.eudi.wallet.document.ElementIdentifier
 import eu.europa.ec.eudi.wallet.document.NameSpace
-import kotlinx.coroutines.runBlocking
-import org.multipaz.mdoc.request.DeviceRequestParser
 
 /**
  * Implementation of [RequestProcessor] for [DeviceRequest] for the ISO 18013-5 standard.
@@ -57,13 +56,12 @@ class DeviceRequestProcessor(
     override fun process(request: Request): RequestProcessor.ProcessedRequest {
         try {
             require(request is DeviceRequest) { "Request must be a DeviceRequest" }
-            val requestedDocuments = runBlocking {
+            val requestedDocuments =
                 DeviceRequestParser(request.deviceRequestBytes, request.sessionTranscriptBytes)
                     .parse()
                     .docRequests
                     .map { docRequest -> docRequest.toRequestedMdocDocuments() }
                     .let { helper.getRequestedDocuments(it) }
-            }
             return ProcessedDeviceRequest(
                 documentManager = documentManager,
                 requestedDocuments = requestedDocuments,
@@ -86,7 +84,7 @@ class DeviceRequestProcessor(
          * @param requestedMdocDocuments the [RequestedMdocDocument] to process
          * @return the [RequestedDocuments]
          */
-        suspend fun getRequestedDocuments(
+        fun getRequestedDocuments(
             requestedMdocDocuments: List<RequestedMdocDocument>
         ): RequestedDocuments {
             return requestedMdocDocuments.flatMap { requestedDocument ->

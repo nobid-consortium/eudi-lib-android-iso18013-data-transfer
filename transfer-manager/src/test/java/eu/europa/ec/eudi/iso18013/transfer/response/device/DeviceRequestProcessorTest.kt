@@ -16,11 +16,13 @@
 
 package eu.europa.ec.eudi.iso18013.transfer.response.device
 
-import android.util.Log
+import com.android.identity.crypto.Algorithm
+import com.android.identity.securearea.KeyLockedException
+import com.android.identity.securearea.software.SoftwareKeyUnlockData
 import eu.europa.ec.eudi.iso18013.transfer.DeviceRequest
+import eu.europa.ec.eudi.iso18013.transfer.DocumentManagerWithKeyLock
+import eu.europa.ec.eudi.iso18013.transfer.DocumentManagerWithoutKeyLock
 import eu.europa.ec.eudi.iso18013.transfer.KeyLockPassphrase
-import eu.europa.ec.eudi.iso18013.transfer.createDocumentManager
-import eu.europa.ec.eudi.iso18013.transfer.mockAndroidLog
 import eu.europa.ec.eudi.iso18013.transfer.response.DisclosedDocument
 import eu.europa.ec.eudi.iso18013.transfer.response.DisclosedDocuments
 import eu.europa.ec.eudi.iso18013.transfer.response.Request
@@ -31,38 +33,19 @@ import eu.europa.ec.eudi.wallet.document.IssuedDocument
 import eu.europa.ec.eudi.wallet.document.format.MsoMdocData
 import eu.europa.ec.eudi.wallet.document.format.MsoMdocFormat
 import io.mockk.mockk
-import org.junit.After
-import org.junit.Before
-import org.junit.BeforeClass
 import org.junit.Test
-import org.mockito.MockedStatic
-import org.multipaz.crypto.Algorithm
-import org.multipaz.securearea.KeyLockedException
-import org.multipaz.securearea.software.SoftwareKeyUnlockData
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class DeviceRequestProcessorTest {
-    lateinit var mockLog: MockedStatic<Log>
-
-    @BeforeTest
-    fun setUp() {
-        mockLog = mockAndroidLog()
-    }
-
-    @AfterTest
-    fun tearDown() {
-        mockLog.close()
-    }
 
     @Test
     fun `process should return a RequestedDocuments containing only the documents found matching docType for given DeviceRequest`() {
-        val documentManager = createDocumentManager(null)
+        val documentManager = DocumentManagerWithoutKeyLock
         val expectedDocument = documentManager.getDocuments()
             .filterIsInstance<IssuedDocument>()
-            .first { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .filter { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .first()
 
         val requestProcessor = DeviceRequestProcessor(documentManager)
         val processedRequest = requestProcessor.process(DeviceRequest)
@@ -84,7 +67,7 @@ class DeviceRequestProcessorTest {
 
     @Test
     fun `process should return a Failure result when request is not DeviceRequest`() {
-        val documentManager = createDocumentManager(null)
+        val documentManager = DocumentManagerWithoutKeyLock
 
         val requestProcessor = DeviceRequestProcessor(documentManager)
         val request = mockk<Request>()
@@ -94,11 +77,12 @@ class DeviceRequestProcessorTest {
 
     @Test
     fun `processed request should generate response`() {
-        val documentManager = createDocumentManager(null)
+        val documentManager = DocumentManagerWithoutKeyLock
         val requestProcessor = DeviceRequestProcessor(documentManager)
         val expectedDocument = documentManager.getDocuments()
             .filterIsInstance<IssuedDocument>()
-            .first { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .filter { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .first()
         val processedRequest = requestProcessor.process(DeviceRequest)
         assertIs<ProcessedDeviceRequest>(processedRequest)
         val documentData = expectedDocument.data
@@ -121,11 +105,12 @@ class DeviceRequestProcessorTest {
 
     @Test
     fun `processed request should return failure if key needs unlock and no keyUnlock provided`() {
-        val documentManager = createDocumentManager(KeyLockPassphrase)
+        val documentManager = DocumentManagerWithKeyLock
         val requestProcessor = DeviceRequestProcessor(documentManager)
         val expectedDocument = documentManager.getDocuments()
             .filterIsInstance<IssuedDocument>()
-            .first { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .filter { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .first()
         val processedRequest = requestProcessor.process(DeviceRequest)
         assertIs<ProcessedDeviceRequest>(processedRequest)
         val documentData = expectedDocument.data
@@ -148,11 +133,12 @@ class DeviceRequestProcessorTest {
 
     @Test
     fun `processed request should return success if key needs unlock and keyUnlock provided`() {
-        val documentManager = createDocumentManager(KeyLockPassphrase)
+        val documentManager = DocumentManagerWithKeyLock
         val requestProcessor = DeviceRequestProcessor(documentManager)
         val expectedDocument = documentManager.getDocuments()
             .filterIsInstance<IssuedDocument>()
-            .first { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .filter { it.format is MsoMdocFormat && (it.format as MsoMdocFormat).docType == "org.iso.18013.5.1.mDL" }
+            .first()
         val processedRequest = requestProcessor.process(DeviceRequest)
         assertIs<ProcessedDeviceRequest>(processedRequest)
         val documentData = expectedDocument.data

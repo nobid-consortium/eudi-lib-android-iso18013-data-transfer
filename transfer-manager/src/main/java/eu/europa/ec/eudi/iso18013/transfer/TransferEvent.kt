@@ -16,6 +16,7 @@
 package eu.europa.ec.eudi.iso18013.transfer
 
 import eu.europa.ec.eudi.iso18013.transfer.engagement.QrCode
+import eu.europa.ec.eudi.iso18013.transfer.response.RequestedDocuments
 import eu.europa.ec.eudi.iso18013.transfer.response.Request
 import eu.europa.ec.eudi.iso18013.transfer.response.RequestProcessor
 import java.net.URI
@@ -54,6 +55,8 @@ sealed interface TransferEvent {
      * Response sent event. This event is triggered when the response is sent.
      */
     data object ResponseSent : TransferEvent
+
+    data class PaymentSent(val paymentId: String) : TransferEvent
 
     /**
      * Redirect event. This event is triggered when a redirect is needed.

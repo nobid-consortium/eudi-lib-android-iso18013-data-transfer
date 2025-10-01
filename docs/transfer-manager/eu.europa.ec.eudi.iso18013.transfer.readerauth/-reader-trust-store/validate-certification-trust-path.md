@@ -3,7 +3,7 @@
 # validateCertificationTrustPath
 
 [androidJvm]\
-abstract fun [validateCertificationTrustPath](validate-certification-trust-path.md)(chainToDocumentSigner: [List](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin.collections/-list/index.html)&lt;[X509Certificate](https://developer.android.com/reference/kotlin/java/security/cert/X509Certificate.html)&gt;): [Boolean](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin/-boolean/index.html)
+abstract fun [validateCertificationTrustPath](validate-certification-trust-path.md)(chainToDocumentSigner: List&lt;X509Certificate&gt;): Boolean
 
 This method validates that the given certificate chain is a valid chain that includes a document signer. Accepts a chain of certificates, starting with the document signer certificate, followed by any intermediate certificates up to the optional root certificate.
 
@@ -19,4 +19,4 @@ androidJvm
 
 | | |
 |---|---|
-| chainToDocumentSigner | the document signer, intermediate certificates and optional root certificate |
+| chainToDocumentSigner | the document signer, intermediate certificates                              and optional root certificate |

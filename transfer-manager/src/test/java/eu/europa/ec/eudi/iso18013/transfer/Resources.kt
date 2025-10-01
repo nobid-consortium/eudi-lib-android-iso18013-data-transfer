@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package eu.europa.ec.eudi.iso18013.transfer
+package eu.europa.ec.eudi.wallet.document
 
 import java.io.File
 

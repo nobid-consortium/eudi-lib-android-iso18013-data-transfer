@@ -3,6 +3,6 @@
 # asView
 
 [androidJvm]\
-fun [asView](as-view.md)(context: [Context](https://developer.android.com/reference/kotlin/android/content/Context.html), size: [Int](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin/-int/index.html)): [View](https://developer.android.com/reference/kotlin/android/view/View.html)
+fun [asView](as-view.md)(context: Context, size: Int): View
 
-Returns the QR code as a [View](https://developer.android.com/reference/kotlin/android/view/View.html) with the given [size](as-view.md).
+Returns the QR code as a View with the given [size](as-view.md).

@@ -16,6 +16,9 @@
 
 package eu.europa.ec.eudi.iso18013.transfer.response.device
 
+import com.android.identity.crypto.Algorithm
+import com.android.identity.mdoc.response.DeviceResponseGenerator
+import com.android.identity.util.Constants
 import eu.europa.ec.eudi.iso18013.transfer.asMap
 import eu.europa.ec.eudi.iso18013.transfer.internal.DocumentResponseGenerator.generateDocumentResponse
 import eu.europa.ec.eudi.iso18013.transfer.internal.assertAgeOverRequestLimitForIso18013
@@ -27,10 +30,6 @@ import eu.europa.ec.eudi.iso18013.transfer.response.RequestedDocuments
 import eu.europa.ec.eudi.iso18013.transfer.response.ResponseResult
 import eu.europa.ec.eudi.wallet.document.DocumentId
 import eu.europa.ec.eudi.wallet.document.DocumentManager
-import kotlinx.coroutines.runBlocking
-import org.multipaz.crypto.Algorithm
-import org.multipaz.mdoc.response.DeviceResponseGenerator
-import org.multipaz.util.Constants
 
 /**
  * Implementation of [RequestProcessor.ProcessedRequest.Success] for [DeviceRequest].
@@ -55,7 +54,7 @@ class ProcessedDeviceRequest(
      */
     override fun generateResponse(
         disclosedDocuments: DisclosedDocuments,
-        signatureAlgorithm: Algorithm? // TODO: signatureAlgorithm remove this parameter ?
+        signatureAlgorithm: Algorithm?
     ): ResponseResult {
         try {
             val documentIds = mutableListOf<DocumentId>()
@@ -66,13 +65,14 @@ class ProcessedDeviceRequest(
                     else it
                 }
                 .forEachIndexed { index, disclosedDocument ->
-                    val documentResponse = runBlocking {
-                        documentManager.getValidIssuedMsoMdocDocumentById(disclosedDocument.documentId)
-                    }.assertAgeOverRequestLimitForIso18013(disclosedDocument)
+                    val documentResponse = documentManager
+                        .getValidIssuedMsoMdocDocumentById(disclosedDocument.documentId)
+                        .assertAgeOverRequestLimitForIso18013(disclosedDocument)
                         .generateDocumentResponse(
                             transcript = sessionTranscript,
                             elements = disclosedDocument.disclosedItems.asMap(),
-                            keyUnlockData = disclosedDocument.keyUnlockData
+                            keyUnlockData = disclosedDocument.keyUnlockData,
+                            signatureAlgorithm = signatureAlgorithm ?: Algorithm.ES256
                         )
                         .getOrThrow()
                     deviceResponse.addDocument(documentResponse)

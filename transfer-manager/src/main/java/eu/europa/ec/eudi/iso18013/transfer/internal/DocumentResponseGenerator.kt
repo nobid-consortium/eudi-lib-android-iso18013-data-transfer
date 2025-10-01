@@ -16,18 +16,19 @@
 
 package eu.europa.ec.eudi.iso18013.transfer.internal
 
+import com.android.identity.crypto.Algorithm
+import com.android.identity.document.DocumentRequest
+import com.android.identity.document.NameSpacedData
+import com.android.identity.mdoc.mso.StaticAuthDataParser
+import com.android.identity.mdoc.response.DocumentGenerator
+import com.android.identity.mdoc.util.MdocUtil
+import com.android.identity.securearea.KeyUnlockData
 import eu.europa.ec.eudi.wallet.document.ElementIdentifier
 import eu.europa.ec.eudi.wallet.document.IssuedDocument
 import eu.europa.ec.eudi.wallet.document.NameSpace
-import eu.europa.ec.eudi.wallet.document.credential.CredentialIssuedData
-import eu.europa.ec.eudi.wallet.document.credential.getIssuedData
-import kotlinx.coroutines.runBlocking
-import org.multipaz.document.DocumentRequest
-import org.multipaz.document.NameSpacedData
-import org.multipaz.mdoc.credential.MdocCredential
-import org.multipaz.mdoc.response.DocumentGenerator
-import org.multipaz.mdoc.util.MdocUtil
-import org.multipaz.securearea.KeyUnlockData
+import eu.europa.ec.eudi.wallet.document.format.MsoMdocData
+import kotlinx.datetime.Clock
+import kotlinx.datetime.toJavaInstant
 
 internal object DocumentResponseGenerator {
 
@@ -40,8 +41,9 @@ internal object DocumentResponseGenerator {
      * @param transcript the transcript to use for the response
      * @param elements the elements to include in the response
      * @param keyUnlockData the key unlock data for unlocking the document key if needed
+     * @param signatureAlgorithm the signature algorithm to use for the response
      * @throws IllegalArgumentException if the document format is not MsoMdocFormat, the document key is invalidated,
-     * @throws org.multipaz.securearea.KeyLockedException if the document key is locked and cannot be unlocked
+     * @throws com.android.identity.securearea.KeyLockedException if the document key is locked and cannot be unlocked
      */
     @JvmStatic
     @JvmOverloads
@@ -49,43 +51,43 @@ internal object DocumentResponseGenerator {
         document: IssuedDocument,
         transcript: ByteArray,
         elements: Map<NameSpace, List<ElementIdentifier>>? = null,
-        keyUnlockData: KeyUnlockData? = null
+        keyUnlockData: KeyUnlockData? = null,
+        signatureAlgorithm: Algorithm = Algorithm.ES256
     ): ByteArray {
-        return runBlocking {
-            document.consumingCredential {
-                require(this is MdocCredential) { "Document must be in MsoMdocFormat" }
-                val credentialIssuedData =
-                    getIssuedData<CredentialIssuedData.MsoMdoc>()
-                val (nameSpacedData, staticAuthData) = credentialIssuedData.getOrThrow()
-                val dataElements = (elements ?: nameSpacedData.nameSpaceNames.associateWith {
-                    nameSpacedData.getDataElementNames(it)
-                }).flatMap { (nameSpace, elementIdentifiers) ->
-                    elementIdentifiers.map { elementIdentifier ->
-                        DocumentRequest.DataElement(nameSpace, elementIdentifier, false)
-                    }
+        require(document.data is MsoMdocData) { "Document format is not MsoMdocFormat" }
+        require(!document.isKeyInvalidated) { "Document key is invalidated" }
+        require(document.isValidAt(Clock.System.now().toJavaInstant())) { "Document is not valid" }
+        val documentData = document.data as MsoMdocData
+        val docType = documentData.format.docType
+        val dataElements =
+            (elements ?: documentData.nameSpaces).flatMap { (nameSpace, elementIdentifiers) ->
+                elementIdentifiers.map { elementIdentifier ->
+                    DocumentRequest.DataElement(nameSpace, elementIdentifier, false)
                 }
-                val request = DocumentRequest(dataElements)
+            }
+        val request = DocumentRequest(dataElements)
 
-                val mergedIssuerNamespaces = MdocUtil.mergeIssuerNamesSpaces(
-                    request, nameSpacedData, staticAuthData
-                )
-                DocumentGenerator(docType, staticAuthData.issuerAuth, transcript)
-                    .setIssuerNamespaces(mergedIssuerNamespaces)
-                    .setDeviceNamespacesSignature(
-                        dataElements = NameSpacedData.Builder().build(),
-                        secureArea = secureArea,
-                        keyAlias = alias,
-                        keyUnlockData = keyUnlockData
-                    )
-                    .generate()
-            }.getOrThrow()
-        }
+        val staticAuthData = StaticAuthDataParser(document.issuerProvidedData).parse()
+        val mergedIssuerNamespaces = MdocUtil.mergeIssuerNamesSpaces(
+            request, documentData.nameSpacedData, staticAuthData
+        )
+        return DocumentGenerator(docType, staticAuthData.issuerAuth, transcript)
+            .setIssuerNamespaces(mergedIssuerNamespaces)
+            .setDeviceNamespacesSignature(
+                dataElements = NameSpacedData.Builder().build(),
+                secureArea = document.secureArea,
+                keyAlias = document.keyAlias,
+                keyUnlockData = keyUnlockData,
+                signatureAlgorithm = signatureAlgorithm
+            )
+            .generate()
     }
 
     fun IssuedDocument.generateDocumentResponse(
         transcript: ByteArray,
         elements: Map<NameSpace, List<ElementIdentifier>>? = null,
-        keyUnlockData: KeyUnlockData? = null
+        keyUnlockData: KeyUnlockData? = null,
+        signatureAlgorithm: Algorithm = Algorithm.ES256
     ): Result<ByteArray> {
         return try {
             Result.success(
@@ -93,7 +95,8 @@ internal object DocumentResponseGenerator {
                     this,
                     transcript,
                     elements,
-                    keyUnlockData
+                    keyUnlockData,
+                    signatureAlgorithm
                 )
             )
         } catch (e: Exception) {

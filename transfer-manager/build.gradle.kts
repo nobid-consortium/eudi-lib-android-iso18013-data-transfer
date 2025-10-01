@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import com.android.build.gradle.api.LibraryVariant
 import com.github.jk1.license.filter.ExcludeTransitiveDependenciesFilter
 import com.github.jk1.license.filter.LicenseBundleNormalizer
 import com.github.jk1.license.filter.ReduceDuplicateLicensesFilter
@@ -93,26 +94,23 @@ android {
         }
     }
 
-    // Register Jacoco tasks for each variant
-    androidComponents {
-        onVariants { variant ->
-            createJacocoTasks(variant.name)
-        }
+    afterEvaluate {
+        libraryVariants.forEach { createJacocoTasks(it) }
     }
 }
 
 dependencies {
     implementation(libs.appcompat)
     implementation(libs.eudi.document.manager)
-    implementation(libs.multipaz.android) {
+    api(libs.google.identity) {
         exclude(group = "org.bouncycastle")
-        exclude(group = "io.ktor")
     }
-    implementation(libs.multipaz.android.legacy) {
+    implementation(libs.google.identity.mdoc) {
         exclude(group = "org.bouncycastle")
-        exclude(group = "io.ktor")
     }
-
+    implementation(libs.google.identity.android) {
+        exclude(group = "org.bouncycastle")
+    }
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.io.core)
     implementation(libs.kotlinx.io.bytestring)
@@ -275,30 +273,30 @@ val coverageExclusions = listOf(
 fun String.capitalize() =
     replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
 
-fun createJacocoTasks(variantName: String) {
-    val testTaskName = "test${variantName.capitalize()}UnitTest"
+fun createJacocoTasks(variant: LibraryVariant) {
+    val testTaskName = "test${variant.name.capitalize()}UnitTest"
     val taskName = "${testTaskName}Coverage"
-    val javaClasses = layout.buildDirectory.dir("intermediates/javac/${variantName}")
+    val javaClasses = layout.buildDirectory.dir("intermediates/javac/${variant.name}")
         .get().asFileTree.matching {
             exclude(coverageExclusions)
         }
-    val kotlinClasses = layout.buildDirectory.dir("tmp/kotlin-classes/${variantName}")
+    val kotlinClasses = layout.buildDirectory.dir("tmp/kotlin-classes/${variant.name}")
         .get().asFileTree.matching {
             exclude(coverageExclusions)
         }
     val sourceDirs = files(
         "$projectDir/src/main/java",
         "$projectDir/src/main/kotlin",
-        "$projectDir/src/${variantName}/java",
-        "$projectDir/src/${variantName}/kotlin"
+        "$projectDir/src/${variant.name}/java",
+        "$projectDir/src/${variant.name}/kotlin"
     )
     val executionDataVariant =
-        layout.buildDirectory.file("/outputs/unit_test_code_coverage/${variantName}UnitTest/${testTaskName}.exec")
+        layout.buildDirectory.file("/outputs/unit_test_code_coverage/${variant.name}UnitTest/${testTaskName}.exec")
             .get().asFile
 
     val reportTask = tasks.register<JacocoReport>(taskName) {
         group = "reporting"
-        description = "Generate Jacoco coverage reports for the $variantName build."
+        description = "Generate Jacoco coverage reports for the ${variant.name} build."
         dependsOn(testTaskName)
         reports {
             xml.required = true
@@ -319,7 +317,7 @@ fun createJacocoTasks(variantName: String) {
     }
     tasks.register<JacocoCoverageVerification>("${testTaskName}CoverageVerification") {
         group = "reporting"
-        description = "Verifies Jacoco coverage for the $variantName build."
+        description = "Verifies Jacoco coverage for the ${variant.name} build."
         dependsOn(reportTask.name)
 
         violationRules {

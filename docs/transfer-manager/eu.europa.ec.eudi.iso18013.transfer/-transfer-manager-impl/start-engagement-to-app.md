@@ -3,7 +3,7 @@
 # startEngagementToApp
 
 [androidJvm]\
-open override fun [startEngagementToApp](start-engagement-to-app.md)(intent: [Intent](https://developer.android.com/reference/kotlin/android/content/Intent.html))
+open override fun [startEngagementToApp](start-engagement-to-app.md)(intent: Intent)
 
 Starts the engagement to app, according to ISO 18013-7.
 
@@ -13,7 +13,7 @@ androidJvm
 
 | | |
 |---|---|
-| intent | The intent being received If the transfer has already started, an error event will be triggered with an [IllegalStateException](https://developer.android.com/reference/kotlin/java/lang/IllegalStateException.html) containing the message &quot;Transfer has already started.&quot; |
+| intent | The intent being received If the transfer has already started, an error event will be triggered with an IllegalStateException containing the message &quot;Transfer has already started.&quot; |
 
 #### See also
 

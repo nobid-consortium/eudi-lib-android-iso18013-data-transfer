@@ -16,37 +16,21 @@
 
 package eu.europa.ec.eudi.iso18013.transfer
 
-import android.util.Log
 import eu.europa.ec.eudi.iso18013.transfer.engagement.DeviceRetrievalMethod
 import eu.europa.ec.eudi.iso18013.transfer.readerauth.ReaderTrustStore
 import eu.europa.ec.eudi.iso18013.transfer.response.device.DeviceRequestProcessor
 import io.mockk.mockk
-import org.mockito.MockedStatic
 import org.mockito.kotlin.mock
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class TransferManagerTest {
 
-    lateinit var mockLog: MockedStatic<Log>
-
-    @BeforeTest
-    fun setUp() {
-        mockLog = mockAndroidLog()
-    }
-
-    @AfterTest
-    fun tearDown() {
-        mockLog.close()
-    }
-
     @Test
     fun `makeMsoMdocTransferManager method should return a MsoMdocTransferManager instance`() {
         val transferManager =
-            TransferManager.getDefault(Context, createDocumentManager(null))
+            TransferManager.getDefault(Context, DocumentManagerWithoutKeyLock)
 
         assertIs<eu.europa.ec.eudi.iso18013.transfer.TransferManagerImpl>(transferManager)
         assertIs<DeviceRequestProcessor>(transferManager.requestProcessor)
@@ -57,7 +41,7 @@ class TransferManagerTest {
         val deviceRetrievalMethods: List<DeviceRetrievalMethod> = listOf(mockk(), mock())
         val transferManager = TransferManager.getDefault(
             context = Context,
-            documentManager = createDocumentManager(null),
+            documentManager = DocumentManagerWithoutKeyLock,
             retrievalMethods = deviceRetrievalMethods
         )
 
@@ -71,7 +55,7 @@ class TransferManagerTest {
         val readerTrustStore: ReaderTrustStore = mockk()
         val transferManager = TransferManager.getDefault(
             context = Context,
-            documentManager = createDocumentManager(null),
+            documentManager = DocumentManagerWithoutKeyLock,
             readerTrustStore = readerTrustStore
         )
 

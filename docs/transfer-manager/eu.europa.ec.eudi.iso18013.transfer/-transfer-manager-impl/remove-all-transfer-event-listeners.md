@@ -3,7 +3,7 @@
 # removeAllTransferEventListeners
 
 [androidJvm]\
-open override fun [removeAllTransferEventListeners](remove-all-transfer-event-listeners.md)(): &lt;Error class: unknown class&gt;
+open override fun [removeAllTransferEventListeners](remove-all-transfer-event-listeners.md)(): [TransferManagerImpl](index.md)
 
 Remove all transfer event listeners
 

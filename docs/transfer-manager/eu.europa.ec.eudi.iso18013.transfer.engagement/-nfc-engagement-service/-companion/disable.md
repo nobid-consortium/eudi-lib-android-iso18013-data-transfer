@@ -4,9 +4,9 @@
 
 [androidJvm]\
 
-@[JvmStatic](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html)
+@JvmStatic
 
-fun [disable](disable.md)(activity: [ComponentActivity](https://developer.android.com/reference/kotlin/androidx/activity/ComponentActivity.html))
+fun [disable](disable.md)(activity: ComponentActivity)
 
 Disable NFC engagement
 

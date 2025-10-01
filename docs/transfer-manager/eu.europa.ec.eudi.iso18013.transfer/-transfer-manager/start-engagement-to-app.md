@@ -3,7 +3,7 @@
 # startEngagementToApp
 
 [androidJvm]\
-abstract fun [startEngagementToApp](start-engagement-to-app.md)(intent: [Intent](https://developer.android.com/reference/kotlin/android/content/Intent.html))
+abstract fun [startEngagementToApp](start-engagement-to-app.md)(intent: Intent)
 
 Starts the engagement to app, according to ISO 18013-7.
 

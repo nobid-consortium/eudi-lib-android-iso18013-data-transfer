@@ -3,4 +3,4 @@
 # Redirect
 
 [androidJvm]\
-constructor(redirectUri: [URI](https://developer.android.com/reference/kotlin/java/net/URI.html))
+constructor(redirectUri: URI)
